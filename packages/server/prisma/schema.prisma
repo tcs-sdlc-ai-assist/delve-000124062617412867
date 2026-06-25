@@ -1,0 +1,72 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String      @id @default(uuid())
+  username     String      @unique
+  displayName  String
+  passwordHash String
+  createdAt    DateTime    @default(now()) @map("created_at")
+  runs         Run[]
+  stats        UserStats?
+
+  @@map("users")
+}
+
+model Run {
+  id             String   @id @default(uuid())
+  userId         String?  @map("user_id")
+  mode           String
+  seed           String
+  contentVersion String   @map("content_version")
+  actionLog      Json     @map("action_log")
+  score          Int      @default(0)
+  floor          Int      @default(0)
+  verified       Boolean  @default(false)
+  ranked         Boolean  @default(false)
+  createdAt      DateTime @default(now()) @map("created_at")
+  user           User?    @relation(fields: [userId], references: [id])
+
+  @@index([mode, seed, score(sort: Desc)])
+  @@index([userId])
+  @@map("runs")
+}
+
+model UserStats {
+  userId        String   @id @map("user_id")
+  runs          Int      @default(0)
+  wins          Int      @default(0)
+  bestScore     Int      @default(0) @map("best_score")
+  bestFloor     Int      @default(0) @map("best_floor")
+  streak        Int      @default(0)
+  longestStreak Int      @default(0) @map("longest_streak")
+  updatedAt     DateTime @updatedAt @map("updated_at")
+  user          User     @relation(fields: [userId], references: [id])
+
+  @@map("user_stats")
+}
+
+model DailySeed {
+  id             String   @id @default(uuid())
+  date           String   @unique
+  seed           String
+  contentVersion String   @map("content_version")
+  createdAt      DateTime @default(now()) @map("created_at")
+
+  @@map("daily_seeds")
+}
+
+model Content {
+  id        String   @id @default(uuid())
+  version   String   @unique
+  data      Json
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@map("content")
+}

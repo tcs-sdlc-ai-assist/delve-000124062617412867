@@ -1,0 +1,41 @@
+version: "3.9"
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: delve_user
+      POSTGRES_PASSWORD: delve_pass
+      POSTGRES_DB: delve_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - dbdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U delve_user -d delve_db"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  server:
+    build: ./packages/server
+    restart: unless-stopped
+    ports:
+      - "3001:3001"
+    depends_on:
+      db:
+        condition: service_healthy
+    env_file:
+      - .env
+    environment:
+      DATABASE_URL: postgresql://delve_user:delve_pass@db:5432/delve_db?connection_limit=10
+
+  client:
+    build: ./packages/client
+    restart: unless-stopped
+    ports:
+      - "5173:5173"
+
+volumes:
+  dbdata:

@@ -1,0 +1,13 @@
+{
+  "name": "delve",
+  "version": "1.0.0",
+  "private": true,
+  "workspaces": [
+    "packages/*"
+  ],
+  "scripts": {
+    "build": "npm -w @delve/engine run build && npm -w @delve/server run build && npm -w @delve/client run build",
+    "dev:server": "npm -w @delve/server run dev",
+    "dev:client": "npm -w @delve/client run dev"
+  }
+}
